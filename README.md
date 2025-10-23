@@ -17,7 +17,7 @@ Voidlight is a dark theme that uses pure black backgrounds with warm orange acce
 ```lua
 -- In ~/.config/nvim/lua/plugins/voidlight.lua
 return {
-  "christer/voidlight-lazyvim-theme",
+  "christerso/voidlight-lazyvim-theme",
   name = "voidlight",
   lazy = false,
   priority = 1000,
