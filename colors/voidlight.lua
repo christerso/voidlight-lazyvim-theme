@@ -4,6 +4,9 @@
 
 local M = {}
 
+-- Set the colorscheme name
+vim.g.colors_name = "voidlight"
+
 M.name = "voidlight"
 M.style = "dark"
 
@@ -135,7 +138,7 @@ M.highlights = {
 
   -- Search
   IncSearch = { fg = M.colors.search_fg, bg = M.colors.search_bg },
-  Search = { fg = M.colors.search_fg, M.colors.search_bg },
+  Search = { fg = M.colors.search_fg, bg = M.colors.search_bg },
 
   -- Messages
   ErrorMsg = { fg = M.colors.error },
@@ -154,7 +157,7 @@ M.highlights = {
   -- Line numbers
   LineNr = { fg = M.colors.fg3 },
   LineNrAbove = { fg = M.colors.fg3 },
-  LineNrBelow = { M.colors.fg3 },
+  LineNrBelow = { fg = M.colors.fg3 },
   CursorLineNr = { fg = M.colors.accent },
 
   -- Fold
@@ -179,10 +182,10 @@ M.highlights = {
   DiagnosticInfo = { fg = M.colors.info },
   DiagnosticHint = { fg = M.colors.hint },
   DiagnosticVirtualText = { fg = M.colors.fg3 },
-  DiagnosticUnderlineError = { sp = "undercurl", fg = M.colors.error },
-  DiagnosticUnderlineWarn = { sp = "undercurl", fg = M.colors.warning },
-  DiagnosticUnderlineInfo = { sp = "undercurl", fg = M.colors.info },
-  DiagnosticUnderlineHint = { sp = "undercurl", fg = M.colors.hint },
+  DiagnosticUnderlineError = { undercurl = true, sp = M.colors.error },
+  DiagnosticUnderlineWarn = { undercurl = true, sp = M.colors.warning },
+  DiagnosticUnderlineInfo = { undercurl = true, sp = M.colors.info },
+  DiagnosticUnderlineHint = { undercurl = true, sp = M.colors.hint },
 
   -- Git
   GitSignsAdd = { fg = M.colors.git_add },
@@ -211,7 +214,7 @@ M.highlights = {
   ["@keyword.return"] = { fg = M.colors.accent },
   ["@conditional"] = { fg = M.colors.keyword },
   ["@repeat"] = { fg = M.colors.keyword },
-  ["@label"] = fg = M.colors.warning },
+  ["@label"] = { fg = M.colors.warning },
   ["@operator"] = { fg = M.colors.operator },
   ["@function"] = { fg = M.colors.function_name },
   ["@function.builtin"] = { fg = M.colors.accent },
@@ -224,7 +227,7 @@ M.highlights = {
   ["@property"] = { fg = M.colors.property },
   ["@parameter"] = { fg = M.colors.parameter },
   ["@punctuation"] = { fg = M.colors.punctuation },
-  ["@punctuation.delimiter"] = fg = M.colors.punctuation },
+  ["@punctuation.delimiter"] = { fg = M.colors.punctuation },
   ["@punctuation.bracket"] = { fg = M.colors.punctuation },
   ["@tag"] = { fg = M.colors.accent },
   ["@tag.attribute"] = { fg = M.colors.warm },
@@ -232,7 +235,7 @@ M.highlights = {
   ["@markup"] = { fg = M.colors.fg },
   ["@markup.heading"] = { fg = M.colors.accent, bold = true },
   ["@markup.raw"] = { fg = M.colors.blue },
-  "@markup.raw.markdown" = { fg = M.colors.blue },
+  ["@markup.raw.markdown"] = { fg = M.colors.blue },
   ["@markup.link"] = { fg = M.colors.blue, underline = true },
   ["@markup.link.url"] = { fg = M.colors.blue, underline = true },
   ["@markup.list"] = { fg = M.colors.fg },
@@ -281,5 +284,15 @@ M.integrations = {
     untracked = { fg = M.colors.fg3 },
   },
 }
+
+-- Load the highlights immediately when the colorscheme is loaded
+for group, highlight in pairs(M.highlights) do
+  vim.api.nvim_set_hl(0, group, highlight)
+end
+
+-- Set terminal colors
+for name, color in pairs(M.terminal_colors) do
+  vim.g["terminal_color_" .. name:upper()] = color
+end
 
 return M

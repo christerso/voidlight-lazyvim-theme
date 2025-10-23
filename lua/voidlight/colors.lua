@@ -179,10 +179,10 @@ M.highlights = {
   DiagnosticInfo = { fg = M.colors.info },
   DiagnosticHint = { fg = M.colors.hint },
   DiagnosticVirtualText = { fg = M.colors.fg3 },
-  DiagnosticUnderlineError = { sp = "undercurl", fg = M.colors.error },
-  DiagnosticUnderlineWarn = { sp = "undercurl", fg = M.colors.warning },
-  DiagnosticUnderlineInfo = { sp = "undercurl", fg = M.colors.info },
-  DiagnosticUnderlineHint = { sp = "undercurl", fg = M.colors.hint },
+  DiagnosticUnderlineError = { undercurl = true, sp = M.colors.error },
+  DiagnosticUnderlineWarn = { undercurl = true, sp = M.colors.warning },
+  DiagnosticUnderlineInfo = { undercurl = true, sp = M.colors.info },
+  DiagnosticUnderlineHint = { undercurl = true, sp = M.colors.hint },
 
   -- Git
   GitSignsAdd = { fg = M.colors.git_add },
@@ -232,7 +232,7 @@ M.highlights = {
   ["@markup"] = { fg = M.colors.fg },
   ["@markup.heading"] = { fg = M.colors.accent, bold = true },
   ["@markup.raw"] = { fg = M.colors.blue },
-  "@markup.raw.markdown" = { fg = M.colors.blue },
+  ["@markup.raw.markdown"] = { fg = M.colors.blue },
   ["@markup.link"] = { fg = M.colors.blue, underline = true },
   ["@markup.link.url"] = { fg = M.colors.blue, underline = true },
   ["@markup.list"] = { fg = M.colors.fg },

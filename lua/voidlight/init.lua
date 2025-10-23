@@ -79,4 +79,12 @@ vim.api.nvim_create_user_command("Voidlight", function()
   M.load()
 end, {})
 
+-- Register the colorscheme
+vim.api.nvim_create_autocmd("ColorSchemePre", {
+  pattern = "voidlight",
+  callback = function()
+    M.load()
+  end,
+})
+
 return M
