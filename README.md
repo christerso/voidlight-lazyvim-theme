@@ -1,6 +1,6 @@
 # Voidlight Theme for Neovim
 
-A minimalist dark theme for Neovim, ported from the [Voidlight Emacs theme](https://github.com/christerso/voidlight-emacs-theme).
+A minimalist dark theme for Neovim.
 
 ## Description
 
@@ -34,7 +34,20 @@ return {
 git clone https://github.com/christerso/voidlight-lazyvim-theme.git ~/.config/nvim/lua/voidlight
 ```
 
-Then add to your config and set the colorscheme.
+Then add to your LazyVim config:
+
+```lua
+return {
+  "christerso/voidlight-lazyvim-theme",
+  name = "voidlight"
+}
+```
+
+And set the colorscheme:
+
+```lua
+vim.cmd.colorscheme "voidlight"
+```
 
 ## Color Palette
 
@@ -44,8 +57,8 @@ Then add to your config and set the colorscheme.
 | Current Line | `#1a1a1a` | Cursor line |
 | Selection | `#2b3a4c` | Visual selection |
 | Foreground | `#c5c8ce` | Main text |
-| Accent | `#d98e1d` | Keywords, functions |
-| Functions | `#6b99d2` | Function definitions |
+| Accent | `#d98e1d` | Keywords |
+| Functions | `#6b99d2` | Function names |
 | Error | `#b5645d` | Error highlighting |
 | Success | `#6b8b74` | Additions, success |
 
