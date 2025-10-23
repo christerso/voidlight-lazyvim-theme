@@ -6,6 +6,10 @@ A minimalist dark theme for Neovim.
 
 Voidlight is a dark theme that uses pure black backgrounds with warm orange accents for a distraction-free coding experience.
 
+## Preview
+
+![Voidlight Theme Preview](2025-10-23-175300_hyprshot.png)
+
 - **Background**: Pure black (`#000000`) with subtle variations
 - **Primary Accent**: Warm orange (`#d98e1d`) for syntax highlighting
 - **Support**: Full Tree-sitter, LSP, and popular plugin integration
