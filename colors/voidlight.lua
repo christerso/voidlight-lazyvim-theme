@@ -1,298 +1,529 @@
 -- vim: set ft=lua :
 -- LazyVim theme based on christerso's voidlight Emacs theme
--- Minimal dark theme with subdued tones, warm highlights, and distraction-free aesthetic
+-- Minimal dark theme: pure-black bg, warm orange accent, borderless floats.
 
-local M = {}
-
--- Set the colorscheme name
 vim.g.colors_name = "voidlight"
 
-M.name = "voidlight"
-M.style = "dark"
+local c = {
+  bg          = "#000000",
+  bg2         = "#1a1a1a",
+  bg3         = "#222222",
+  sel         = "#2b3a4c",
+  fg          = "#c5c8ce",
+  fg2         = "#9ca0a4",
+  fg3         = "#70757a",
+  comment     = "#5e6a82",
+  accent      = "#d98e1d",
+  warm        = "#d7975a",
+  blue        = "#5d89c7",
+  func        = "#6b99d2",
+  error       = "#b5645d",
+  warning     = "#b48ead",
+  cyan        = "#5d9d8d",
+  green       = "#6b8b74",
+  purple      = "#8b7fa8",
+  visual      = "#333366",
 
--- Color palette
-M.colors = {
-  -- Core colors from voidlight Emacs theme
-  bg = "#000000",          -- Pure black background
-  bg2 = "#1a1a1a",         -- Current line background
-  bg3 = "#222222",         -- Block/background highlight
-  sel = "#2b3a4c",         -- Selection
-  fg = "#c5c8ce",          -- Foreground
-  fg2 = "#9ca0a4",         -- Dimmed foreground
-  fg3 = "#70757a",         -- Comment/secondary foreground
-  comment = "#5e6a82",      -- Comments
-  accent = "#d98e1d",       -- Orange accent (primary)
-  warm = "#d7975a",         -- Warm amber
-  blue = "#5d89c7",         -- Calm blue
-  func = "#6b99d2",         -- Function blue
-  error = "#b5645d",       -- Error red
-  warning = "#b48ead",      -- Warning magenta
+  git_add     = "#6b8b74",
+  git_change  = "#6b99d2",
+  git_delete  = "#b5645d",
+  git_dirty   = "#d98e1d",
 
-  -- Extended color palette for LazyVim
-  cyan = "#5d9d8d",
-  green = "#6b8b74",
-  purple = "#8b7fa8",
-  orange_alt = "#d9a56d",
-  red_alt = "#c5656d",
-
-  -- UI elements
-  border = "#333333",
-  highlight = "#2a2a2a",
-  none = "NONE",
-
-  -- LazyVim specific colors
-  git_add = "#6b8b74",
-  git_change = "#6b99d2",
-  git_delete = "#b5645d",
-  git_dirty = "#d98e1d",
-
-  -- Diagnostics
-  info = "#5d89c7",
-  hint = "#6b99d2",
-  warn = "#b48ead",
-  error_bg = "#3a2a2a",
-
-  -- Search
-  search_fg = "#c5c8ce",
-  search_bg = "#2b3a4c",
-
-  -- Visual elements
-  visual = "#333366",
-  indent = "#1a1a1a",
-  indent_guide = "#0a0a0a",
-
-  -- Syntax highlighting
-  keyword = "#d98e1d",      -- Orange for keywords
-  variable = "#d7975a",    -- Warm amber for variables
-  constant = "#5d89c7",    -- Blue for constants
-  function_name = "#6b99d2", -- Function blue
-  type = "#6b8b74",        -- Green hint for types
-  string = "#9ca0a4",      -- Gray for strings
-  number = "#b48ead",      -- Magenta for numbers
-  boolean = "#d98e1d",     -- Orange for booleans
-  operator = "#c5c8ce",    -- Light gray for operators
-  punctuation = "#70757a", -- Darker gray for punctuation
-  special = "#b48ead",     -- Magenta for special
-
-  -- Tree-sitter (LazyVim specific)
-  property = "#d7975a",
-  method = "#6b99d2",
-  constructor = "#d98e1d",
-  parameter = "#c5c8ce",
-
-  -- LSP
-  lsp_reference = "#5d89c7",
-  lsp_definition = "#6b99d2",
-  lsp_type = "#6b8b74",
-  lsp_typedef = "#5d89c7",
-
-  -- Markdown
-  markdown_code = "#1a1a1a",
-  markdown_h1 = "#d98e1d",
-  markdown_h2 = "#6b99d2",
-
-  -- Other UI
-  tabline_fg = "#70757a",
-  tabline_bg = "#1a1a1a",
-  tabline_sel = "#2b3a4c",
-
-  statusline_fg = "#c5c8ce",
-  statusline_bg = "#1a1a1a",
-  statusline_nc = "#222222",
-
-  -- Fold
-  fold = "#2a2a2a",
-  fold_active = "#333333",
+  info        = "#5d89c7",
+  hint        = "#6b99d2",
+  warn        = "#b48ead",
 }
+
+-- Floats blend with the editor (same bg as Normal); borders use the warm accent
+-- so dialog frames are clearly visible against the pure-black background.
+local FLOAT_BG = c.bg
+local BORDER   = c.accent
 
 -- Terminal colors
-M.terminal_colors = {
-  red = "#b5645d",
-  green = "#6b8b74",
-  yellow = "#d98e1d",
-  blue = "#5d89c7",
-  magenta = "#b48ead",
-  cyan = "#5d9d8d",
-  white = "#c5c8ce",
-  black = "#000000",
-}
+local term = { red = c.error, green = c.green, yellow = c.accent, blue = c.blue,
+               magenta = c.warning, cyan = c.cyan, white = c.fg, black = c.bg }
+for name, col in pairs(term) do
+  vim.g["terminal_color_" .. name:upper()] = col
+end
 
--- Highlight groups
-M.highlights = {
-  -- Basic
-  Normal = { fg = M.colors.fg, bg = M.colors.bg },
-  NormalNC = { fg = M.colors.fg2, bg = M.colors.bg },
-  NormalFloat = { fg = M.colors.fg, bg = M.colors.bg2 },
-  FloatBorder = { fg = M.colors.border },
+local h = {
+  -- Basics
+  Normal        = { fg = c.fg, bg = c.bg },
+  NormalNC      = { fg = c.fg2, bg = c.bg },
+  NormalFloat   = { fg = c.fg, bg = FLOAT_BG },
+  FloatBorder   = { fg = BORDER, bg = FLOAT_BG },
+  FloatTitle    = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  FloatFooter   = { fg = c.fg3, bg = FLOAT_BG },
+  WinSeparator  = { fg = c.bg3, bg = c.bg },
+  EndOfBuffer   = { fg = c.bg },
+  Conceal       = { fg = c.fg3 },
+  NonText       = { fg = c.bg3 },
+  Whitespace    = { fg = c.bg3 },
+  SpecialKey    = { fg = c.fg3 },
+  MatchParen    = { fg = c.accent, bold = true },
 
-  -- Selection
-  Visual = { bg = M.colors.visual },
-  VisualNC = { bg = M.colors.visual },
-  VisualBold = { bg = M.colors.visual, bold = true },
+  -- Selection / visual
+  Visual        = { bg = c.visual },
+  VisualNOS     = { bg = c.visual },
 
-  -- Cursor
-  Cursor = { fg = M.colors.bg, bg = M.colors.accent },
-  CursorIM = { fg = M.colors.bg, bg = M.colors.accent },
-  CursorLine = { bg = M.colors.bg2 },
-  CursorLineNC = { bg = M.colors.bg3 },
+  -- Cursor / lines
+  Cursor        = { fg = c.bg, bg = c.accent },
+  CursorIM      = { fg = c.bg, bg = c.accent },
+  CursorLine    = { bg = c.bg2 },
+  CursorColumn  = { bg = c.bg2 },
+  ColorColumn   = { bg = c.bg2 },
+  LineNr        = { fg = c.fg3 },
+  LineNrAbove   = { fg = c.fg3 },
+  LineNrBelow   = { fg = c.fg3 },
+  CursorLineNr  = { fg = c.accent, bold = true },
+  CursorLineSign= { bg = c.bg2 },
+  CursorLineFold= { bg = c.bg2 },
+  SignColumn    = { bg = c.bg },
+  FoldColumn    = { fg = c.fg3, bg = c.bg },
+  Folded        = { fg = c.fg3, bg = c.bg2 },
 
   -- Search
-  IncSearch = { fg = M.colors.search_fg, bg = M.colors.search_bg },
-  Search = { fg = M.colors.search_fg, bg = M.colors.search_bg },
+  Search        = { fg = c.fg, bg = c.sel },
+  IncSearch     = { fg = c.bg, bg = c.accent },
+  CurSearch     = { fg = c.bg, bg = c.accent },
+  Substitute    = { fg = c.bg, bg = c.warning },
 
   -- Messages
-  ErrorMsg = { fg = M.colors.error },
-  WarningMsg = { fg = M.colors.warning },
-  InfoMsg = { fg = M.colors.info },
-  ModeMsg = { fg = M.colors.fg2 },
-  MoreMsg = { fg = M.colors.blue },
+  ErrorMsg      = { fg = c.error },
+  WarningMsg    = { fg = c.warning },
+  ModeMsg       = { fg = c.fg2 },
+  MoreMsg       = { fg = c.blue },
+  Question      = { fg = c.blue },
+  Title         = { fg = c.accent, bold = true },
+  Directory     = { fg = c.blue },
 
-  -- UI Elements
-  StatusLine = { fg = M.colors.statusline_fg, bg = M.colors.statusline_bg },
-  StatusLineNC = { fg = M.colors.statusline_fg, bg = M.colors.statusline_nc },
-  WinBar = { fg = M.colors.fg2, bg = M.colors.bg3 },
-  WinBarNC = { fg = M.colors.fg3, bg = M.colors.bg3 },
-  WinSeparator = { fg = M.colors.border },
+  -- Statusline / tabline / winbar
+  StatusLine    = { fg = c.fg, bg = c.bg2 },
+  StatusLineNC  = { fg = c.fg3, bg = c.bg2 },
+  TabLine       = { fg = c.fg3, bg = c.bg2 },
+  TabLineSel    = { fg = c.fg, bg = c.bg },
+  TabLineFill   = { bg = c.bg },
+  WinBar        = { fg = c.fg2, bg = c.bg },
+  WinBarNC      = { fg = c.fg3, bg = c.bg },
 
-  -- Line numbers
-  LineNr = { fg = M.colors.fg3 },
-  LineNrAbove = { fg = M.colors.fg3 },
-  LineNrBelow = { fg = M.colors.fg3 },
-  CursorLineNr = { fg = M.colors.accent },
+  -- Popup menu (completion)
+  Pmenu         = { fg = c.fg, bg = c.bg2 },
+  PmenuSel      = { fg = c.bg, bg = c.accent, bold = true },
+  PmenuSbar     = { bg = c.bg3 },
+  PmenuThumb    = { bg = c.fg3 },
+  PmenuKind     = { fg = c.accent, bg = c.bg2 },
+  PmenuKindSel  = { fg = c.bg, bg = c.accent },
+  PmenuExtra    = { fg = c.fg3, bg = c.bg2 },
+  PmenuExtraSel = { fg = c.bg, bg = c.accent },
 
-  -- Fold
-  Folded = { fg = M.colors.fg3 },
-  FoldColumn = { bg = M.colors.bg },
-  SignColumn = { bg = M.colors.bg },
+  -- Spell
+  SpellBad      = { undercurl = true, sp = c.error },
+  SpellCap      = { undercurl = true, sp = c.warning },
+  SpellLocal    = { undercurl = true, sp = c.info },
+  SpellRare     = { undercurl = true, sp = c.hint },
 
-  -- Tabs
-  TabLine = { fg = M.colors.tabline_fg, bg = M.colors.tabline_bg },
-  TabLineSel = { fg = M.colors.tabline_fg, bg = M.colors.tabline_sel },
-  TabLineFill = { bg = M.colors.bg },
-
-  -- Pmenu
-  Pmenu = { fg = M.colors.fg, bg = M.colors.bg2 },
-  PmenuSel = { fg = M.colors.bg, bg = M.colors.accent },
-  PmenuSbar = { bg = M.colors.bg3 },
-  PmenuThumb = { bg = M.colors.fg3 },
+  -- Diff
+  DiffAdd       = { bg = "#1a2a1a" },
+  DiffChange    = { bg = "#1a1a2a" },
+  DiffDelete    = { bg = "#2a1a1a" },
+  DiffText      = { bg = "#2a2a3a", bold = true },
 
   -- Diagnostics
-  DiagnosticError = { fg = M.colors.error },
-  DiagnosticWarn = { fg = M.colors.warning },
-  DiagnosticInfo = { fg = M.colors.info },
-  DiagnosticHint = { fg = M.colors.hint },
-  DiagnosticVirtualText = { fg = M.colors.fg3 },
-  DiagnosticUnderlineError = { undercurl = true, sp = M.colors.error },
-  DiagnosticUnderlineWarn = { undercurl = true, sp = M.colors.warning },
-  DiagnosticUnderlineInfo = { undercurl = true, sp = M.colors.info },
-  DiagnosticUnderlineHint = { undercurl = true, sp = M.colors.hint },
+  DiagnosticError              = { fg = c.error },
+  DiagnosticWarn               = { fg = c.warning },
+  DiagnosticInfo               = { fg = c.info },
+  DiagnosticHint               = { fg = c.hint },
+  DiagnosticOk                 = { fg = c.green },
+  DiagnosticVirtualTextError   = { fg = c.error, bg = c.bg },
+  DiagnosticVirtualTextWarn    = { fg = c.warning, bg = c.bg },
+  DiagnosticVirtualTextInfo    = { fg = c.info, bg = c.bg },
+  DiagnosticVirtualTextHint    = { fg = c.hint, bg = c.bg },
+  DiagnosticUnderlineError     = { undercurl = true, sp = c.error },
+  DiagnosticUnderlineWarn      = { undercurl = true, sp = c.warning },
+  DiagnosticUnderlineInfo      = { undercurl = true, sp = c.info },
+  DiagnosticUnderlineHint      = { undercurl = true, sp = c.hint },
+  DiagnosticSignError          = { fg = c.error, bg = c.bg },
+  DiagnosticSignWarn           = { fg = c.warning, bg = c.bg },
+  DiagnosticSignInfo           = { fg = c.info, bg = c.bg },
+  DiagnosticSignHint           = { fg = c.hint, bg = c.bg },
 
-  -- Git
-  GitSignsAdd = { fg = M.colors.git_add },
-  GitSignsChange = { fg = M.colors.git_change },
-  GitSignsDelete = { fg = M.colors.git_delete },
-  GitSignsUntracked = { fg = M.colors.fg3 },
+  -- Legacy syntax (fallbacks)
+  Comment       = { fg = c.comment, italic = true },
+  String        = { fg = c.fg2 },
+  Character     = { fg = c.accent },
+  Number        = { fg = c.warning },
+  Boolean       = { fg = c.accent },
+  Float         = { fg = c.warning },
+  Identifier    = { fg = c.warm },
+  Function      = { fg = c.func },
+  Statement     = { fg = c.accent },
+  Conditional   = { fg = c.accent },
+  Repeat        = { fg = c.accent },
+  Label         = { fg = c.warning },
+  Operator      = { fg = c.fg },
+  Keyword       = { fg = c.accent },
+  Exception     = { fg = c.error },
+  PreProc       = { fg = c.warm },
+  Include       = { fg = c.accent },
+  Define        = { fg = c.accent },
+  Macro         = { fg = c.accent },
+  PreCondit     = { fg = c.warm },
+  Type          = { fg = c.green },
+  StorageClass  = { fg = c.accent },
+  Structure     = { fg = c.green },
+  Typedef       = { fg = c.green },
+  Special       = { fg = c.warning },
+  SpecialChar   = { fg = c.warning },
+  Tag           = { fg = c.accent },
+  Delimiter     = { fg = c.fg3 },
+  SpecialComment= { fg = c.comment, italic = true },
+  Debug         = { fg = c.error },
+  Underlined    = { underline = true },
+  Bold          = { bold = true },
+  Italic        = { italic = true },
+  Error         = { fg = c.error },
+  Todo          = { fg = c.accent, bold = true },
 
-  -- Tree-sitter
-  ["@variable"] = { fg = M.colors.variable },
-  ["@variable.builtin"] = { fg = M.colors.warm },
-  ["@constant"] = { fg = M.colors.constant },
-  ["@constant.builtin"] = { fg = M.colors.accent },
-  ["@string"] = { fg = M.colors.string },
-  ["@string.documentation"] = { fg = M.colors.fg2 },
-  ["@string.regexp"] = { fg = M.colors.purple },
-  ["@character"] = { fg = M.colors.accent },
-  ["@character.special"] = { fg = M.colors.warning },
-  ["@number"] = { fg = M.colors.number },
-  ["@boolean"] = { fg = M.colors.boolean },
-  ["@float"] = { fg = M.colors.number },
-  ["@annotation"] = { fg = M.colors.fg3 },
-  ["@attribute"] = { fg = M.colors.warm },
-  ["@keyword"] = { fg = M.colors.keyword },
-  ["@keyword.function"] = { fg = M.colors.keyword },
-  ["@keyword.operator"] = { fg = M.colors.operator },
-  ["@keyword.return"] = { fg = M.colors.accent },
-  ["@conditional"] = { fg = M.colors.keyword },
-  ["@repeat"] = { fg = M.colors.keyword },
-  ["@label"] = { fg = M.colors.warning },
-  ["@operator"] = { fg = M.colors.operator },
-  ["@function"] = { fg = M.colors.function_name },
-  ["@function.builtin"] = { fg = M.colors.accent },
-  ["@function.macro"] = { fg = M.colors.accent },
-  ["@function.method"] = { fg = M.colors.func },
-  ["@constructor"] = { fg = M.colors.constructor },
-  ["@type"] = { fg = M.colors.type },
-  ["@type.builtin"] = { fg = M.colors.blue },
-  ["@type.definition"] = { fg = M.colors.type },
-  ["@property"] = { fg = M.colors.property },
-  ["@parameter"] = { fg = M.colors.parameter },
-  ["@punctuation"] = { fg = M.colors.punctuation },
-  ["@punctuation.delimiter"] = { fg = M.colors.punctuation },
-  ["@punctuation.bracket"] = { fg = M.colors.punctuation },
-  ["@tag"] = { fg = M.colors.accent },
-  ["@tag.attribute"] = { fg = M.colors.warm },
-  ["@tag.delimiter"] = { fg = M.colors.fg2 },
-  ["@markup"] = { fg = M.colors.fg },
-  ["@markup.heading"] = { fg = M.colors.accent, bold = true },
-  ["@markup.raw"] = { fg = M.colors.blue },
-  ["@markup.raw.markdown"] = { fg = M.colors.blue },
-  ["@markup.link"] = { fg = M.colors.blue, underline = true },
-  ["@markup.link.url"] = { fg = M.colors.blue, underline = true },
-  ["@markup.list"] = { fg = M.colors.fg },
-  ["@markup.list.checked"] = { fg = M.colors.accent },
-  ["@markup.list.unchecked"] = { fg = M.colors.fg3 },
-  ["@diff.plus"] = { fg = M.colors.git_add },
-  ["@diff.minus"] = { fg = M.colors.git_delete },
-  ["@diff.delta"] = { fg = M.colors.git_change },
+  -- Treesitter
+  ["@variable"]               = { fg = c.warm },
+  ["@variable.builtin"]       = { fg = c.warm, italic = true },
+  ["@variable.parameter"]     = { fg = c.fg },
+  ["@variable.member"]        = { fg = c.warm },
+  ["@constant"]               = { fg = c.blue },
+  ["@constant.builtin"]       = { fg = c.accent },
+  ["@constant.macro"]         = { fg = c.accent },
+  ["@string"]                 = { fg = c.fg2 },
+  ["@string.documentation"]   = { fg = c.fg2, italic = true },
+  ["@string.regexp"]          = { fg = c.purple },
+  ["@string.escape"]          = { fg = c.warning },
+  ["@string.special"]         = { fg = c.warning },
+  ["@character"]              = { fg = c.accent },
+  ["@character.special"]      = { fg = c.warning },
+  ["@number"]                 = { fg = c.warning },
+  ["@number.float"]           = { fg = c.warning },
+  ["@boolean"]                = { fg = c.accent },
+  ["@function"]               = { fg = c.func },
+  ["@function.builtin"]       = { fg = c.accent },
+  ["@function.macro"]         = { fg = c.accent },
+  ["@function.method"]        = { fg = c.func },
+  ["@function.call"]          = { fg = c.func },
+  ["@constructor"]            = { fg = c.accent },
+  ["@operator"]               = { fg = c.fg },
+  ["@keyword"]                = { fg = c.accent },
+  ["@keyword.function"]       = { fg = c.accent },
+  ["@keyword.operator"]       = { fg = c.accent },
+  ["@keyword.return"]         = { fg = c.accent },
+  ["@keyword.conditional"]    = { fg = c.accent },
+  ["@keyword.repeat"]         = { fg = c.accent },
+  ["@keyword.import"]         = { fg = c.accent },
+  ["@keyword.exception"]      = { fg = c.error },
+  ["@type"]                   = { fg = c.green },
+  ["@type.builtin"]           = { fg = c.blue },
+  ["@type.definition"]        = { fg = c.green },
+  ["@property"]               = { fg = c.warm },
+  ["@parameter"]              = { fg = c.fg },
+  ["@field"]                  = { fg = c.warm },
+  ["@punctuation"]            = { fg = c.fg3 },
+  ["@punctuation.delimiter"]  = { fg = c.fg3 },
+  ["@punctuation.bracket"]    = { fg = c.fg3 },
+  ["@punctuation.special"]    = { fg = c.warning },
+  ["@comment"]                = { fg = c.comment, italic = true },
+  ["@comment.todo"]           = { fg = c.accent, bold = true },
+  ["@comment.note"]           = { fg = c.info, bold = true },
+  ["@comment.warning"]        = { fg = c.warning, bold = true },
+  ["@comment.error"]          = { fg = c.error, bold = true },
+  ["@tag"]                    = { fg = c.accent },
+  ["@tag.attribute"]          = { fg = c.warm },
+  ["@tag.delimiter"]          = { fg = c.fg3 },
+  ["@markup"]                 = { fg = c.fg },
+  ["@markup.heading"]         = { fg = c.accent, bold = true },
+  ["@markup.heading.1"]       = { fg = c.accent, bold = true },
+  ["@markup.heading.2"]       = { fg = c.blue, bold = true },
+  ["@markup.heading.3"]       = { fg = c.warm, bold = true },
+  ["@markup.heading.4"]       = { fg = c.green, bold = true },
+  ["@markup.raw"]             = { fg = c.blue },
+  ["@markup.raw.block"]       = { fg = c.fg, bg = c.bg2 },
+  ["@markup.link"]            = { fg = c.blue, underline = true },
+  ["@markup.link.url"]        = { fg = c.blue, underline = true },
+  ["@markup.link.label"]      = { fg = c.warm },
+  ["@markup.list"]            = { fg = c.accent },
+  ["@markup.list.checked"]    = { fg = c.green },
+  ["@markup.list.unchecked"]  = { fg = c.fg3 },
+  ["@markup.strong"]          = { bold = true },
+  ["@markup.italic"]          = { italic = true },
+  ["@markup.quote"]           = { fg = c.fg2, italic = true },
+  ["@diff.plus"]              = { fg = c.git_add },
+  ["@diff.minus"]             = { fg = c.git_delete },
+  ["@diff.delta"]             = { fg = c.git_change },
+
+  -- LSP
+  LspReferenceText            = { bg = c.bg2 },
+  LspReferenceRead            = { bg = c.bg2 },
+  LspReferenceWrite           = { bg = c.bg2, underline = true },
+  LspSignatureActiveParameter = { fg = c.accent, bold = true },
+  LspInlayHint                = { fg = c.fg3, bg = c.bg },
+  LspCodeLens                 = { fg = c.fg3 },
+  LspCodeLensSeparator        = { fg = c.fg3 },
+  LspInfoBorder               = { fg = BORDER, bg = FLOAT_BG },
+
+  -- Git signs
+  GitSignsAdd          = { fg = c.git_add },
+  GitSignsChange       = { fg = c.git_change },
+  GitSignsDelete       = { fg = c.git_delete },
+  GitSignsUntracked    = { fg = c.fg3 },
+  GitSignsAddNr        = { fg = c.git_add },
+  GitSignsChangeNr     = { fg = c.git_change },
+  GitSignsDeleteNr     = { fg = c.git_delete },
+
+  -- Telescope (real group names)
+  TelescopeNormal             = { fg = c.fg, bg = FLOAT_BG },
+  TelescopeBorder             = { fg = BORDER, bg = FLOAT_BG },
+  TelescopeTitle              = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  TelescopePromptNormal       = { fg = c.fg, bg = FLOAT_BG },
+  TelescopePromptBorder       = { fg = BORDER, bg = FLOAT_BG },
+  TelescopePromptTitle        = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  TelescopePromptPrefix       = { fg = c.accent, bg = FLOAT_BG },
+  TelescopePromptCounter      = { fg = c.fg3, bg = FLOAT_BG },
+  TelescopeResultsNormal      = { fg = c.fg, bg = FLOAT_BG },
+  TelescopeResultsBorder      = { fg = BORDER, bg = FLOAT_BG },
+  TelescopeResultsTitle       = { fg = c.fg3, bg = FLOAT_BG },
+  TelescopePreviewNormal      = { fg = c.fg, bg = FLOAT_BG },
+  TelescopePreviewBorder      = { fg = BORDER, bg = FLOAT_BG },
+  TelescopePreviewTitle       = { fg = c.blue, bg = FLOAT_BG, bold = true },
+  TelescopeSelection          = { fg = c.fg, bg = c.bg2, bold = true },
+  TelescopeSelectionCaret     = { fg = c.accent, bg = c.bg2 },
+  TelescopeMultiSelection     = { fg = c.warm, bg = c.bg2 },
+  TelescopeMultiIcon          = { fg = c.warning },
+  TelescopeMatching           = { fg = c.accent, bold = true },
+
+  -- Noice
+  NoiceCmdline                = { fg = c.fg, bg = FLOAT_BG },
+  NoiceCmdlineIcon            = { fg = c.accent },
+  NoiceCmdlineIconSearch      = { fg = c.warning },
+  NoiceCmdlinePopup           = { fg = c.fg, bg = FLOAT_BG },
+  NoiceCmdlinePopupBorder     = { fg = BORDER, bg = FLOAT_BG },
+  NoiceCmdlinePopupBorderCmdline      = { fg = BORDER, bg = FLOAT_BG },
+  NoiceCmdlinePopupBorderSearch       = { fg = BORDER, bg = FLOAT_BG },
+  NoiceCmdlinePopupBorderFilter       = { fg = BORDER, bg = FLOAT_BG },
+  NoiceCmdlinePopupBorderHelp         = { fg = BORDER, bg = FLOAT_BG },
+  NoiceCmdlinePopupTitle      = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  NoiceMini                   = { fg = c.fg2, bg = c.bg2 },
+  NoiceConfirm                = { fg = c.fg, bg = FLOAT_BG },
+  NoiceConfirmBorder          = { fg = BORDER, bg = FLOAT_BG },
+  NoicePopup                  = { fg = c.fg, bg = FLOAT_BG },
+  NoicePopupBorder            = { fg = BORDER, bg = FLOAT_BG },
+  NoicePopupmenu              = { fg = c.fg, bg = FLOAT_BG },
+  NoicePopupmenuBorder        = { fg = BORDER, bg = FLOAT_BG },
+  NoicePopupmenuSelected      = { fg = c.bg, bg = c.accent, bold = true },
+  NoicePopupmenuMatch         = { fg = c.accent, bold = true },
+  NoiceLspProgressTitle       = { fg = c.fg2 },
+  NoiceLspProgressClient      = { fg = c.blue },
+  NoiceLspProgressSpinner     = { fg = c.accent },
+  NoiceFormatProgressTodo     = { fg = c.fg3 },
+  NoiceFormatProgressDone     = { fg = c.green },
+  NoiceVirtualText            = { fg = c.fg3 },
+
+  -- Which-key
+  WhichKey                    = { fg = c.accent },
+  WhichKeyGroup               = { fg = c.blue },
+  WhichKeyDesc                = { fg = c.fg2 },
+  WhichKeySeparator           = { fg = c.fg3 },
+  WhichKeyFloat               = { bg = FLOAT_BG },
+  WhichKeyBorder              = { fg = BORDER, bg = FLOAT_BG },
+  WhichKeyTitle               = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  WhichKeyValue               = { fg = c.fg3 },
+  WhichKeyNormal              = { bg = FLOAT_BG },
+
+  -- Neo-tree
+  NeoTreeNormal               = { fg = c.fg, bg = c.bg },
+  NeoTreeNormalNC             = { fg = c.fg, bg = c.bg },
+  NeoTreeEndOfBuffer          = { fg = c.bg },
+  NeoTreeWinSeparator         = { fg = c.bg3, bg = c.bg },
+  NeoTreeFloatBorder          = { fg = BORDER, bg = FLOAT_BG },
+  NeoTreeFloatNormal          = { fg = c.fg, bg = FLOAT_BG },
+  NeoTreeFloatTitle           = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  NeoTreeTitleBar             = { fg = c.accent, bg = c.bg, bold = true },
+  NeoTreeIndentMarker         = { fg = c.bg3 },
+  NeoTreeExpander             = { fg = c.fg3 },
+  NeoTreeRootName             = { fg = c.accent, bold = true },
+  NeoTreeDirectoryName        = { fg = c.blue },
+  NeoTreeDirectoryIcon        = { fg = c.blue },
+  NeoTreeFileName             = { fg = c.fg },
+  NeoTreeFileNameOpened       = { fg = c.warm, italic = true },
+  NeoTreeFileIcon             = { fg = c.fg2 },
+  NeoTreeModified             = { fg = c.git_dirty },
+  NeoTreeSymbolicLinkTarget   = { fg = c.blue, italic = true },
+  NeoTreeGitAdded             = { fg = c.git_add },
+  NeoTreeGitConflict          = { fg = c.error, bold = true },
+  NeoTreeGitDeleted           = { fg = c.git_delete },
+  NeoTreeGitIgnored           = { fg = c.fg3 },
+  NeoTreeGitModified          = { fg = c.git_change },
+  NeoTreeGitUnstaged          = { fg = c.git_dirty },
+  NeoTreeGitUntracked         = { fg = c.fg3, italic = true },
+  NeoTreeGitStaged            = { fg = c.green },
+  NeoTreeCursorLine           = { bg = c.bg2 },
+
+  -- Bufferline (let it derive from theme; only border tweaks)
+  BufferLineFill              = { bg = c.bg },
+  BufferLineBackground        = { fg = c.fg3, bg = c.bg },
+  BufferLineBufferSelected    = { fg = c.fg, bg = c.bg, bold = true },
+  BufferLineBufferVisible     = { fg = c.fg2, bg = c.bg },
+  BufferLineSeparator         = { fg = c.bg, bg = c.bg },
+  BufferLineSeparatorSelected = { fg = c.bg, bg = c.bg },
+  BufferLineSeparatorVisible  = { fg = c.bg, bg = c.bg },
+  BufferLineIndicatorSelected = { fg = c.accent, bg = c.bg },
+
+  -- Lazy.nvim
+  LazyNormal                  = { fg = c.fg, bg = FLOAT_BG },
+  LazyButton                  = { fg = c.fg2, bg = c.bg2 },
+  LazyButtonActive            = { fg = c.bg, bg = c.accent, bold = true },
+  LazyH1                      = { fg = c.accent, bold = true },
+  LazyH2                      = { fg = c.blue, bold = true },
+  LazyProp                    = { fg = c.warm },
+  LazyProgressDone            = { fg = c.accent, bold = true },
+  LazyProgressTodo            = { fg = c.fg3 },
+  LazyReasonCmd               = { fg = c.cyan },
+  LazyReasonEvent             = { fg = c.warm },
+  LazyReasonFt                = { fg = c.purple },
+  LazyReasonImport            = { fg = c.fg3 },
+  LazyReasonKeys              = { fg = c.warning },
+  LazyReasonPlugin            = { fg = c.green },
+  LazyReasonRequire           = { fg = c.blue },
+  LazyReasonRuntime           = { fg = c.accent },
+  LazyReasonSource            = { fg = c.fg2 },
+  LazyReasonStart             = { fg = c.green },
+  LazySpecial                 = { fg = c.warning },
+  LazyValue                   = { fg = c.green },
+  LazyDir                     = { fg = c.blue },
+  LazyUrl                     = { fg = c.blue, underline = true },
+  LazyCommit                  = { fg = c.warning },
+  LazyCommitType              = { fg = c.accent, bold = true },
+  LazyCommitScope             = { fg = c.purple, italic = true },
+
+  -- Mason
+  MasonNormal                 = { fg = c.fg, bg = FLOAT_BG },
+  MasonHeader                 = { fg = c.bg, bg = c.accent, bold = true },
+  MasonHeaderSecondary        = { fg = c.bg, bg = c.warm, bold = true },
+  MasonHighlight              = { fg = c.accent },
+  MasonHighlightBlock         = { fg = c.bg, bg = c.accent },
+  MasonHighlightBlockBold     = { fg = c.bg, bg = c.accent, bold = true },
+  MasonHighlightSecondary     = { fg = c.warm },
+  MasonHighlightBlockSecondary= { fg = c.bg, bg = c.warm },
+  MasonHighlightBlockBoldSecondary = { fg = c.bg, bg = c.warm, bold = true },
+  MasonMuted                  = { fg = c.fg3 },
+  MasonMutedBlock             = { fg = c.fg3, bg = c.bg2 },
+  MasonError                  = { fg = c.error },
+
+  -- Trouble
+  TroubleNormal               = { fg = c.fg, bg = c.bg },
+  TroubleText                 = { fg = c.fg },
+  TroubleCount                = { fg = c.accent, bg = c.bg2 },
+  TroubleFile                 = { fg = c.blue, bold = true },
+  TroubleSource               = { fg = c.fg3 },
+  TroubleFoldIcon             = { fg = c.fg3 },
+  TroubleIndent               = { fg = c.bg3 },
+  TroubleLocation             = { fg = c.fg3 },
+  TroubleSignError            = { fg = c.error },
+  TroubleSignWarning          = { fg = c.warning },
+  TroubleSignInformation      = { fg = c.info },
+  TroubleSignHint             = { fg = c.hint },
+
+  -- nvim-cmp
+  CmpItemAbbr                 = { fg = c.fg },
+  CmpItemAbbrDeprecated       = { fg = c.fg3, strikethrough = true },
+  CmpItemAbbrMatch            = { fg = c.accent, bold = true },
+  CmpItemAbbrMatchFuzzy       = { fg = c.accent, bold = true },
+  CmpItemMenu                 = { fg = c.fg3, italic = true },
+  CmpItemKind                 = { fg = c.accent },
+  CmpItemKindText             = { fg = c.fg },
+  CmpItemKindMethod           = { fg = c.func },
+  CmpItemKindFunction         = { fg = c.func },
+  CmpItemKindConstructor      = { fg = c.accent },
+  CmpItemKindField            = { fg = c.warm },
+  CmpItemKindVariable         = { fg = c.warm },
+  CmpItemKindClass            = { fg = c.green },
+  CmpItemKindInterface        = { fg = c.green },
+  CmpItemKindModule           = { fg = c.blue },
+  CmpItemKindProperty         = { fg = c.warm },
+  CmpItemKindUnit             = { fg = c.warning },
+  CmpItemKindValue            = { fg = c.warning },
+  CmpItemKindEnum             = { fg = c.green },
+  CmpItemKindKeyword          = { fg = c.accent },
+  CmpItemKindSnippet          = { fg = c.purple },
+  CmpItemKindColor            = { fg = c.cyan },
+  CmpItemKindFile             = { fg = c.blue },
+  CmpItemKindReference        = { fg = c.warm },
+  CmpItemKindFolder           = { fg = c.blue },
+  CmpItemKindEnumMember       = { fg = c.warning },
+  CmpItemKindConstant         = { fg = c.blue },
+  CmpItemKindStruct           = { fg = c.green },
+  CmpItemKindEvent            = { fg = c.purple },
+  CmpItemKindOperator         = { fg = c.fg },
+  CmpItemKindTypeParameter    = { fg = c.green },
+
+  -- Snacks (folke/snacks.nvim)
+  SnacksNormal                = { fg = c.fg, bg = FLOAT_BG },
+  SnacksNormalNC              = { fg = c.fg, bg = FLOAT_BG },
+  SnacksWinBar                = { fg = c.fg2, bg = FLOAT_BG },
+  SnacksWinBarNC              = { fg = c.fg3, bg = FLOAT_BG },
+  SnacksBackdrop              = { bg = c.bg },
+  SnacksDashboardNormal       = { fg = c.fg, bg = c.bg },
+  SnacksDashboardHeader       = { fg = c.accent, bold = true },
+  SnacksDashboardFooter       = { fg = c.fg3, italic = true },
+  SnacksDashboardTitle        = { fg = c.blue, bold = true },
+  SnacksDashboardIcon         = { fg = c.accent },
+  SnacksDashboardKey          = { fg = c.warning },
+  SnacksDashboardDesc         = { fg = c.fg },
+  SnacksDashboardSpecial      = { fg = c.warm },
+  SnacksDashboardDir          = { fg = c.fg3 },
+  SnacksNotifierInfo          = { fg = c.info, bg = c.bg },
+  SnacksNotifierWarn          = { fg = c.warning, bg = c.bg },
+  SnacksNotifierError         = { fg = c.error, bg = c.bg },
+  SnacksNotifierDebug         = { fg = c.fg3, bg = c.bg },
+  SnacksNotifierTrace         = { fg = c.fg3, bg = c.bg },
+  SnacksNotifierBorderInfo    = { fg = BORDER, bg = c.bg },
+  SnacksNotifierBorderWarn    = { fg = BORDER, bg = c.bg },
+  SnacksNotifierBorderError   = { fg = BORDER, bg = c.bg },
+  SnacksNotifierTitleInfo     = { fg = c.info, bold = true },
+  SnacksNotifierTitleWarn     = { fg = c.warning, bold = true },
+  SnacksNotifierTitleError    = { fg = c.error, bold = true },
+  SnacksPickerNormal          = { fg = c.fg, bg = FLOAT_BG },
+  SnacksPickerBorder          = { fg = BORDER, bg = FLOAT_BG },
+  SnacksPickerTitle           = { fg = c.accent, bg = FLOAT_BG, bold = true },
+  SnacksPickerMatch           = { fg = c.accent, bold = true },
+  SnacksPickerSelected        = { fg = c.warm },
+  SnacksPickerInputBorder     = { fg = BORDER, bg = FLOAT_BG },
+  SnacksPickerListCursorLine  = { bg = c.bg2 },
+  SnacksPickerPreviewBorder   = { fg = BORDER, bg = FLOAT_BG },
+  SnacksIndent                = { fg = c.bg3 },
+  SnacksIndentScope           = { fg = c.fg3 },
+
+  -- Mini.nvim
+  MiniIndentscopeSymbol       = { fg = c.fg3 },
+  MiniStatuslineFilename      = { fg = c.fg, bg = c.bg2 },
+  MiniStatuslineModeNormal    = { fg = c.bg, bg = c.accent, bold = true },
+  MiniStatuslineModeInsert    = { fg = c.bg, bg = c.green, bold = true },
+  MiniStatuslineModeVisual    = { fg = c.bg, bg = c.warning, bold = true },
+  MiniStatuslineModeReplace   = { fg = c.bg, bg = c.error, bold = true },
+  MiniStatuslineModeCommand   = { fg = c.bg, bg = c.blue, bold = true },
+
+  -- Dressing
+  DressingInputNormal         = { fg = c.fg, bg = FLOAT_BG },
+  DressingInputBorder         = { fg = BORDER, bg = FLOAT_BG },
+  DressingInputTitle          = { fg = c.accent, bg = FLOAT_BG, bold = true },
+
+  -- IndentBlankline (in case it's ever re-enabled)
+  IblIndent                   = { fg = c.bg3 },
+  IblScope                    = { fg = c.fg3 },
+  IblWhitespace               = { fg = c.bg3 },
+
+  -- Copilot
+  CopilotSuggestion           = { fg = c.fg3, italic = true },
+  CopilotAnnotation           = { fg = c.fg3, italic = true },
 }
 
--- LazyVim specific integrations
-M.integrations = {
-  telescope = {
-    -- Use theme colors for telescope
-    results_title = { fg = M.colors.accent },
-    selection_caret = { fg = M.colors.accent },
-    multi_icon = { fg = M.colors.warning },
-    prompt_prefix = { fg = M.colors.blue },
-    prompt_border = { fg = M.colors.border },
-  },
-
-  whichkey = {
-    -- Use theme colors for which-key
-    icons = { fg = M.colors.accent },
-    group_name = { fg = M.colors.blue },
-    desc = { fg = M.colors.fg2 },
-    border = { fg = M.colors.border },
-  },
-
-  cmp = {
-    -- Completion menu colors
-    fg = M.colors.fg,
-    bg = M.colors.bg2,
-    border = M.colors.border,
-    selected_fg = M.colors.bg,
-    selected_bg = M.colors.accent,
-    item_abbr = { fg = M.colors.fg3 },
-    item_kind = { fg = M.colors.accent },
-    item_menu = { fg = M.colors.warm },
-  },
-
-  gitsigns = {
-    add = { fg = M.colors.git_add },
-    change = { fg = M.colors.git_change },
-    delete = { fg = M.colors.git_delete },
-    untracked = { fg = M.colors.fg3 },
-  },
-}
-
--- Load the highlights immediately when the colorscheme is loaded
-for group, highlight in pairs(M.highlights) do
-  vim.api.nvim_set_hl(0, group, highlight)
+for group, hl in pairs(h) do
+  vim.api.nvim_set_hl(0, group, hl)
 end
 
--- Set terminal colors
-for name, color in pairs(M.terminal_colors) do
-  vim.g["terminal_color_" .. name:upper()] = color
-end
-
-return M
+return { colors = c, highlights = h, terminal_colors = term }
